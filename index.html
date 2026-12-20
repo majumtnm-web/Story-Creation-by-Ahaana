@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ahaana's Story Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#263447;font:17px/1.55 system-ui,sans-serif}header{background:#20334a;color:white;padding:24px max(5vw,20px);display:flex;align-items:center;gap:16px}header b{font-size:25px}header small{display:block;color:#cbd9e7} .logo{font-size:36px}main{max-width:1120px;margin:auto;padding:28px 20px 60px}h1{font: bold clamp(30px,5vw,49px)/1.1 Georgia,serif;margin:0 0 12px}h2{font: bold 26px Georgia,serif;margin:0 0 16px}p{margin:0 0 14px}.intro{margin-bottom:26px}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:20px;align-items:start}.card{background:white;border:1px solid #dedbd1;border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 3px 10px #26344708}label{display:block;font-weight:650;margin:12px 0 6px}input,textarea,select,button{font:inherit}input,textarea,select{width:100%;border:1px solid #b8c4ce;border-radius:10px;background:#fff;color:inherit;padding:11px}textarea{resize:vertical;min-height:330px;line-height:1.7}button{cursor:pointer;border:1px solid #a8b7c4;border-radius:11px;padding:10px 16px;background:white;color:#20334a;font-weight:650}button:hover{background:#edf2f7}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #bd6325;outline-offset:2px}.primary{background:#215d55;color:white;border-color:#215d55}.primary:hover{background:#17483f}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.tag{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#526577}.muted{color:#536477;font-size:14px}.tip{background:#eef5f1;border-radius:12px;padding:13px;margin:10px 0}.word{font: bold 26px Georgia,serif;color:#215d55}.check{background:#fff5df;border-radius:12px;padding:12px;margin:9px 0;font-size:15px}.check button{font-size:13px;padding:4px 9px;margin-top:6px}.step{display:inline-grid;place-items:center;background:#f1d5a5;color:#563b1e;width:30px;height:30px;border-radius:50%;font: bold 16px system-ui;margin-right:8px}.draft{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #e1e4e7;padding:10px 0}.draft button{font-size:13px;padding:5px 10px}.art{width:100%;height:105px;border-radius:12px;margin-bottom:12px;display:block}.status{min-height:22px;font-size:14px;color:#215d55} @media(max-width:750px){.layout{grid-template-columns:1fr}.card{padding:17px}}
+</style></head><body><header><span class="logo">📚</span><div><b>Ahaana's Story Studio</b><small>Write • Explore • Make a book</small></div></header>
+<main><div class="intro"><div class="tag">Your creative writing space</div><h1>Every story starts with you.</h1><p>Pick a hero, dream up an adventure, and turn it into your own illustrated book.</p></div>
+<div class="layout"><section>
+<div class="card"><h2><span class="step">1</span>Choose your character</h2>
+<label for="kind">Where does your character come from?</label><select id="kind"><option value="indian">Indian mythology</option><option value="history">Indian history</option><option value="greek">Greek mythology</option><option value="custom">My own imagination</option></select>
+<label for="hero">Character</label><select id="hero"></select><div id="customBox" hidden><label for="customName">Name your character</label><input id="customName" placeholder="e.g. Tara the Moon Explorer"></div>
+<div class="tip" id="bio"></div><button id="promptBtn">✨ Give me a story idea</button><p class="muted" id="idea" style="margin-top:10px"></p></div>
+<div class="card"><h2><span class="step">2</span>Write your story</h2>
+<label for="title">Book title</label><input id="title" placeholder="The great adventure">
+<label for="author">Author</label><input id="author" value="Ahaana">
+<label for="story">Your story</label><textarea id="story" placeholder="Once upon a time..."></textarea>
+<div class="row"><span class="muted" id="count">0 words</span><span class="muted" id="saved"></span></div>
+<div class="tip"><b>Story plan</b><br>Beginning · Who and where?<br>Middle · What challenge appears?<br>Ending · How does it all turn out?</div>
+</div>
+<div class="card"><h2><span class="step">3</span>Make your book</h2><p>When you're happy with your story, create a cover and story pages in a PDF.</p><div class="row"><button class="primary" id="pdf">📕 Download PDF book</button><button id="new">New story</button></div><p id="status" class="status" role="status"></p></div>
+</section><aside>
+<div class="card"><svg class="art" viewBox="0 0 300 105" role="img" aria-label="An open book under a starry sky"><rect width="300" height="105" rx="12" fill="#dbe8f5"/><circle cx="245" cy="25" r="15" fill="#f7ca72"/><path d="M0 85 Q65 44 125 79 T300 66 V105 H0" fill="#9dbdaf"/><path d="M79 48 Q112 39 149 62 Q183 38 220 48 L220 85 Q185 78 149 96 Q113 78 79 85Z" fill="#fff8df" stroke="#49657a" stroke-width="2"/><path d="M149 62 V95 M91 58 Q116 52 139 68 M160 68 Q186 51 208 58" fill="none" stroke="#b69d71" stroke-width="2"/><g fill="#fff"><circle cx="28" cy="22" r="3"/><circle cx="91" cy="18" r="3"/><circle cx="179" cy="22" r="2"/></g></svg>
+<h2>Word treasure</h2><p class="muted">Try using this word in your story.</p><div class="tip"><div class="word" id="word"></div><div id="meaning"></div><p class="muted" id="example"></p></div>
+<div class="row"><button id="use">Insert word</button><button id="nextWord">Next word</button></div></div>
+<div class="card"><h2>Writing coach</h2><p class="muted">Friendly checks for capitals, punctuation and a few common grammar slips.</p><button id="check">Check my writing</button><div id="feedback" aria-live="polite"></div><p class="muted">Suggestions can be imperfect. You decide what fits your story.</p></div>
+<div class="card"><h2>Saved stories</h2><p class="muted">Drafts stay in this browser on this device.</p><div id="drafts"></div></div>
+</aside></div></main>
+<script>
+const characters={
+indian:[['Rama','Prince of Ayodhya in the Ramayana, known for courage and duty.'],['Krishna','A beloved figure in Hindu tradition, known for wisdom and playful adventures.'],['Sita','A central figure in the Ramayana, admired for strength and resilience.'],['Hanuman','A devoted and courageous figure in the Ramayana.'],['Arjuna','A skilled archer in the Mahabharata.'],['Ganesha','The elephant-headed deity associated with wisdom and new beginnings.']],
+history:[['Ashoka','A Mauryan emperor remembered for his edicts and support of ethical governance.'],['Rani Lakshmibai','The queen of Jhansi and a leader in the uprising of 1857.'],['Akbar','A Mughal emperor known for administration and cultural patronage.'],['Chandragupta Maurya','The founder of the Mauryan Empire.'],['Savitribai Phule','An Indian educator and social reformer who championed girls’ education.'],['A. P. J. Abdul Kalam','An Indian aerospace scientist and former president.']],
+greek:[['Athena','The Greek goddess of wisdom and strategy.'],['Odysseus','A resourceful hero whose long journey is told in the Odyssey.'],['Artemis','The Greek goddess associated with the wilderness and hunting.'],['Hermes','The Greek messenger god, known for speed and ingenuity.'],['Perseus','A hero from Greek mythology who encountered Medusa.']],
+custom:[['My own character','Invent a name, powers and personality. Your imagination leads the way.']]};
+const words=[['radiant','Shining brightly.','The radiant moon lit the path.'],['curious','Eager to learn or discover.','She was curious about the old map.'],['courageous','Brave even when something feels scary.','The courageous child crossed the bridge.'],['mysterious','Difficult to understand or explain.','A mysterious door stood in the forest.'],['whispered','Spoke very softly.','He whispered a secret.'],['enormous','Very large.','An enormous tree shaded the village.'],['delighted','Very pleased or happy.','She was delighted to find the feather.'],['wandered','Walked without a fixed path.','They wandered through the garden.']];
+const $=id=>document.getElementById(id);let wi=0, active=null, drafts=[], timer;
+try{drafts=JSON.parse(localStorage.getItem('ahaana-books-v1')||'[]');if(!Array.isArray(drafts))drafts=[]}catch(e){}
+function populate(){let kind=$('kind').value;$('hero').replaceChildren();characters[kind].forEach(([n])=>{let o=document.createElement('option');o.textContent=n;$('hero').append(o)});$('customBox').hidden=kind!=='custom';bio()}
+function bio(){let a=characters[$('kind').value].find(x=>x[0]===$('hero').value);$('bio').textContent=a?a[1]:'';$('idea').textContent=''}
+function hero(){return $('kind').value==='custom'?($('customName').value.trim()||'your character'):$('hero').value}
+$('kind').onchange=()=>{populate();schedule()};$('hero').onchange=()=>{bio();schedule()};
+$('promptBtn').onclick=()=>{$('idea').textContent='Imagine '+hero()+' discovering a mysterious doorway. Where does it lead? What kindness or clever idea helps them on the journey? This is an imagined adventure.'};
+function word(){let w=words[wi];$('word').textContent=w[0];$('meaning').textContent=w[1];$('example').textContent='Example: '+w[2]}
+$('nextWord').onclick=()=>{wi=(wi+1)%words.length;word()};
+$('use').onclick=()=>{let s=$('story'),a=s.selectionStart,b=s.selectionEnd;s.setRangeText(words[wi][0],a,b,'end');s.focus();schedule()};
+function persist(){try{localStorage.setItem('ahaana-books-v1',JSON.stringify(drafts));$('saved').textContent='Saved on this device'}catch(e){$('saved').textContent='Storage unavailable — download a PDF to keep your work.'}}
+function save(){if(!$('story').value.trim()&&!$('title').value.trim())return;if(!active)active=Date.now().toString();let d={id:active,title:$('title').value,author:$('author').value,story:$('story').value,kind:$('kind').value,hero:$('hero').value,custom:$('customName').value,language:lang};drafts=[d,...drafts.filter(x=>x.id!==active)];persist();renderDrafts()}
+function schedule(){clearTimeout(timer);$('count').textContent=($('story').value.trim().match(/\S+/g)||[]).length+' words';$('saved').textContent='Editing…';timer=setTimeout(save,350)}
+function renderDrafts(){let box=$('drafts');box.replaceChildren();if(!drafts.length){box.textContent='Your first draft will appear here.';return}drafts.forEach(d=>{let r=document.createElement('div');r.className='draft';let n=document.createElement('span');n.textContent=d.title||'Untitled story';let b=document.createElement('button');b.textContent='Open';b.onclick=()=>{clearTimeout(timer);save();active=d.id;setLang(d.language||'en');$('kind').value=d.kind;populate();$('hero').value=d.hero;bio();$('customName').value=d.custom||'';$('title').value=d.title;$('author').value=d.author;$('story').value=d.story;countOnly();$('feedback').replaceChildren();$('status').textContent='Opened saved story.'};r.append(n,b);box.append(r)})}
+function countOnly(){$('count').textContent=($('story').value.trim().match(/\S+/g)||[]).length+' words'}
+['title','author','story','customName'].forEach(id=>$(id).addEventListener('input',schedule));
+$('new').onclick=()=>{clearTimeout(timer);save();active=null;$('title').value='';$('story').value='';$('customName').value='';$('author').value='Ahaana';$('feedback').replaceChildren();$('status').textContent='Ready for a new story.';countOnly();$('title').focus()};
+function suggestions(){let s=$('story').value;let out=[];let add=(msg,from,to)=>out.push({msg,from,to});if(!s.trim()){add('Write a few sentences first.');return out}
+let cap=s.match(/(^\s*|[.!?]\s+)([a-z])/);if(cap){let from=cap[0];add('Start a sentence with a capital letter.',from,cap[1]+cap[2].toUpperCase())}
+if(!/[.!?…”"']\s*$/.test(s))add('Try a full stop, question mark or exclamation mark at the end.',s.slice(-1),s.slice(-1)+'.');
+let dup=s.match(/\b(\w+)\s+\1\b/i);if(dup)add('This word appears twice in a row.',dup[0],dup[1]);
+for(let [a,b] of [['he are','he is'],['she are','she is'],['they is','they are'],['I was was','I was'],['I is','I am'],['we was','we were']]){let m=s.match(new RegExp('\\b'+a+'\\b','i'));if(m)add('Check the verb in “'+m[0]+'”.',m[0],b[0].toUpperCase()===m[0][0]?b[0].toUpperCase()+b.slice(1):b)}
+return out}
+$('check').onclick=()=>{let box=$('feedback');box.replaceChildren();let list=suggestions();if(!list.length){box.textContent='🌟 No common issues found by these checks. Read it aloud to review more.';return}list.forEach(v=>{let d=document.createElement('div');d.className='check';d.textContent=v.msg;if(v.from){let b=document.createElement('button');b.textContent='Apply suggestion';b.onclick=()=>{let s=$('story');let i=s.value.indexOf(v.from);if(i>=0){s.setRangeText(v.to,i,i+v.from.length,'preserve');schedule()}$('check').click()};d.append(document.createElement('br'),b)}box.append(d)})};
+function wrap(ctx,t,max){let lines=[];for(let p of t.split('\n')){if(!p.trim()){lines.push('');continue}let line='';for(let w of p.trim().split(/\s+/)){if(line&&ctx.measureText(line+' '+w).width>max){lines.push(line);line=''}while(ctx.measureText(w).width>max&&w.length>1){let n=w.length;while(n>1&&ctx.measureText(w.slice(0,n)).width>max)n--;if(line){lines.push(line);line=''}lines.push(w.slice(0,n));w=w.slice(n)}line+=(line?' ':'')+w}lines.push(line)}return lines}
+function drawPage(cover,lines,num,total){let c=document.createElement('canvas');c.width=1200;c.height=1600;let x=c.getContext('2d');x.fillStyle='#fff9eb';x.fillRect(0,0,1200,1600);x.fillStyle='#215d55';x.fillRect(0,0,1200,22);x.textAlign='center';if(cover){x.fillStyle='#20334a';x.font='bold 62px Georgia';let ls=wrap(x,$('title').value.trim()||'My Story',980);let y=160;for(let l of ls){x.fillText(l,600,y);y+=76}y=Math.max(y+45,420);if(y>850)y=850;x.fillStyle='#dbe8f5';x.fillRect(150,y,900,390);x.fillStyle='#f5c66f';x.beginPath();x.arc(870,y+90,52,0,7);x.fill();x.fillStyle='#9dbdaf';x.beginPath();x.moveTo(150,y+320);x.quadraticCurveTo(400,y+90,650,y+290);x.quadraticCurveTo(850,y+150,1050,y+270);x.lineTo(1050,y+390);x.lineTo(150,y+390);x.fill();x.fillStyle='#fff8df';x.strokeStyle='#49657a';x.lineWidth=6;x.beginPath();x.moveTo(380,y+195);x.quadraticCurveTo(500,y+170,600,y+225);x.quadraticCurveTo(720,y+170,820,y+195);x.lineTo(820,y+315);x.quadraticCurveTo(700,y+295,600,y+355);x.quadraticCurveTo(500,y+295,380,y+315);x.closePath();x.fill();x.stroke();x.beginPath();x.moveTo(600,y+225);x.lineTo(600,y+355);x.stroke();x.fillStyle='#20334a';x.font='36px Georgia';x.fillText((lang==='fr'?'Par ':'By ')+($('author').value.trim()||'Ahaana'),600,y+480)}else{x.textAlign='left';x.fillStyle='#526577';x.font='26px system-ui';x.fillText('AHAANA’S STORY STUDIO',100,95);x.fillStyle='#263447';x.font='36px Georgia';let y=170;for(let l of lines){x.fillText(l,100,y);y+=54}}x.textAlign='center';x.fillStyle='#526577';x.font='24px system-ui';x.fillText(num+' / '+total,600,1530);return c}
+function makePDF(canvases){let enc=new TextEncoder(),parts=[],offsets=[0],len=0;function put(v){let b=typeof v==='string'?enc.encode(v):v;parts.push(b);len+=b.length}function obj(n,body){offsets[n]=len;put(n+' 0 obj\n'+body+'\nendobj\n')}put('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+canvases.length+' /Kids ['+canvases.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');canvases.forEach((c,i)=>{let n=3+i*3;let raw=atob(c.toDataURL('image/jpeg',0.9).split(',')[1]);let bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /XObject << /Im0 '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>');offsets[n+1]=len;put((n+1)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 1200 /Height 1600 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');put(bytes);put('\nendstream\nendobj\n');let stream='q 600 0 0 800 0 0 cm /Im0 Do Q';obj(n+2,'<< /Length '+enc.encode(stream).length+' >>\nstream\n'+stream+'\nendstream')});let start=len;put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)put(String(offsets[i]).padStart(10,'0')+' 00000 n \n');put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
+$('pdf').onclick=()=>{if(!$('story').value.trim()){$('status').textContent='Write your story first.';$('story').focus();return}try{clearTimeout(timer);save();let c=document.createElement('canvas').getContext('2d');c.font='36px Georgia';let lines=wrap(c,$('story').value,1000);let pages=[];for(let i=0;i<lines.length;i+=24)pages.push(lines.slice(i,i+24));let total=pages.length+1;let canv=[drawPage(true,[],1,total),...pages.map((l,i)=>drawPage(false,l,i+2,total))];let url=URL.createObjectURL(makePDF(canv));let a=document.createElement('a');a.href=url;a.download=($('title').value.trim().replace(/[^a-z0-9_-]+/gi,'-')||'my-story')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Your PDF book is ready ('+total+' pages).'}catch(e){$('status').textContent='Could not create the PDF. Please try a shorter story.'}};
+populate();word();renderDrafts();
+
+const lex={
+"Write \u2022 Explore \u2022 Make a book":"\u00c9crire \u2022 Explorer \u2022 Cr\u00e9er un livre",
+"Your creative writing space":"Ton espace d\u2019\u00e9criture cr\u00e9ative",
+"Every story starts with you.":"Chaque histoire commence avec toi.",
+"Pick a hero, dream up an adventure, and turn it into your own illustrated book.":"Choisis un h\u00e9ros, imagine une aventure et transforme-la en livre illustr\u00e9.",
+"Choose your character":"Choisis ton personnage",
+"Where does your character come from?":"D\u2019o\u00f9 vient ton personnage ?",
+"Indian mythology":"Mythologie indienne","Indian history":"Histoire de l\u2019Inde","Greek mythology":"Mythologie grecque","My own imagination":"Mon imagination",
+"Character":"Personnage","Name your character":"Nomme ton personnage",
+"Give me a story idea":"Donne-moi une id\u00e9e","Write your story":"\u00c9cris ton histoire",
+"Book title":"Titre du livre","Author":"Auteur","Your story":"Ton histoire",
+"Story plan":"Plan de l\u2019histoire","Beginning \u00b7 Who and where?":"D\u00e9but \u00b7 Qui et o\u00f9 ?","Middle \u00b7 What challenge appears?":"Milieu \u00b7 Quel d\u00e9fi appara\u00eet ?","Ending \u00b7 How does it all turn out?":"Fin \u00b7 Comment tout se termine-t-il ?",
+"Make your book":"Cr\u00e9e ton livre","When you're happy with your story, create a cover and story pages in a PDF.":"Quand ton histoire te pla\u00eet, cr\u00e9e une couverture et des pages en PDF.",
+"Download PDF book":"T\u00e9l\u00e9charger le livre PDF","New story":"Nouvelle histoire",
+"Word treasure":"Tr\u00e9sor de mots","Try using this word in your story.":"Essaie d\u2019utiliser ce mot dans ton histoire.",
+"Insert word":"Ins\u00e9rer le mot","Next word":"Mot suivant","Writing coach":"Coach d\u2019\u00e9criture",
+"Friendly checks for capitals, punctuation and a few common grammar slips.":"V\u00e9rifie les majuscules, la ponctuation et quelques erreurs fr\u00e9quentes.",
+"Check my writing":"V\u00e9rifier mon texte","Suggestions can be imperfect. You decide what fits your story.":"Les suggestions peuvent \u00eatre imparfaites. \u00c0 toi de choisir.",
+"Saved stories":"Histoires enregistr\u00e9es","Drafts stay in this browser on this device.":"Les brouillons restent dans ce navigateur sur cet appareil.",
+"Your first draft will appear here.":"Ton premier brouillon appara\u00eetra ici.","Open":"Ouvrir",
+"Apply suggestion":"Appliquer","Saved on this device":"Enregistr\u00e9 sur cet appareil","Editing.":"En cours de modification.",
+"words":"mots","Write your story first.":"\u00c9cris ton histoire d\u2019abord."
+};
+const frWords=[
+['rayonnant','Qui brille de mille feux.','La soleil rayonnant \u00e9clairait le chemin.'],
+['curieux','Qui aime d\u00e9couvrir et apprendre.','Le gar\u00e7on curieux ouvrit la bo\u00eete.'],
+['courageux','Qui agit malgr\u00e9 la peur.','Le h\u00e9ros courageux traversa le pont.'],
+['myst\u00e9rieux','Difficile \u00e0 comprendre ou \u00e0 expliquer.','Un passage myst\u00e9rieux menait au jardin.'],
+['murmura','Parla tr\u00e8s doucement.','Elle murmura un secret.'],
+['immense','Tr\u00e8s grand.','Un arbre immense prot\u00e9geait le village.'],
+['enchant\u00e9','Tr\u00e8s heureux ou magique, selon le contexte.','Il \u00e9tait enchant\u00e9 de son voyage.'],
+['explora','D\u00e9couvrit un lieu en le parcourant.','Elle explora la for\u00eat.']
+];
+frWords[0][2]='Le soleil rayonnant \u00e9clairait le chemin.';
+let lang='en';
+const languageBox=document.createElement('div');
+languageBox.style.cssText='max-width:1080px;margin:18px auto 0;padding:0 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap';
+languageBox.innerHTML='<label for="language" style="margin:0">Language / Langue</label><select id="language" style="width:auto"><option value="en">English</option><option value="fr">Fran\u00e7ais</option></select>';
+document.querySelector('header').after(languageBox);
+const nodes=[];
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){let n=walker.currentNode;if(n.parentElement.closest('script,style,svg,#language'))continue;let raw=n.nodeValue, key=raw.trim();let clean=key.replace(/^[^\p{L}\p{N}]+/u,'');if(lex[key]||lex[clean])nodes.push({n,raw,key,clean})}
+function translateUI(){
+ document.documentElement.lang=lang;
+ for(let {n,raw,key,clean} of nodes){if(lang==='en')n.nodeValue=raw;else{let tr=lex[key]||lex[clean];n.nodeValue=raw.replace(key,(key!==clean?key.slice(0,key.length-clean.length):'')+tr)}}
+ $('story').placeholder=lang==='fr'?'Il \u00e9tait une fois\u2026':'Once upon a time...';
+ $('title').placeholder=lang==='fr'?'La grande aventure':'The great adventure';
+ $('customName').placeholder=lang==='fr'?'Ex. Tara, exploratrice de la Lune':'e.g. Tara the Moon Explorer';
+ $('feedback').replaceChildren();$('idea').textContent='';$('status').textContent='';
+ word();countOnly();
+}
+function setLang(v){lang=v==='fr'?'fr':'en';$('language').value=lang;translateUI()}
+$('language').onchange=()=>{setLang($('language').value);schedule()};
+const originalWord=word;
+word=function(){let w=(lang==='fr'?frWords:words)[wi];$('word').textContent=w[0];$('meaning').textContent=w[1];$('example').textContent=(lang==='fr'?'Exemple : ':'Example: ')+w[2]};
+$('use').onclick=()=>{let s=$('story'),a=s.selectionStart,b=s.selectionEnd;let w=(lang==='fr'?frWords:words)[wi][0];let pad=a>0&&!/\s/.test(s.value[a-1])?' ':'';s.setRangeText(pad+w,a,b,'end');s.focus();schedule()};
+const oldPrompt=$('promptBtn').onclick;
+$('promptBtn').onclick=()=>{if(lang==='en')oldPrompt();else $('idea').textContent='Imagine '+hero()+' devant une porte myst\u00e9rieuse. O\u00f9 m\u00e8ne-t-elle ? Quelle id\u00e9e ing\u00e9nieuse ou quel geste gentil aide ton personnage ? Invente la suite.'};
+const oldSuggestions=suggestions;
+suggestions=function(){
+ if(lang==='en')return oldSuggestions();
+ let s=$('story').value,out=[];let add=(msg,from,to)=>out.push({msg,from,to});
+ if(!s.trim()){add('\u00c9cris quelques phrases pour commencer.');return out}
+ let cap=s.match(/(^\s*|[.!?]\s+)([a-z\u00e0\u00e2\u00e7\u00e9\u00e8\u00ea\u00eb\u00ee\u00ef\u00f4\u00f9\u00fb\u00fc\u0153])/u);
+ if(cap)add('Commence la phrase par une majuscule.',cap[0],cap[1]+cap[2].toUpperCase());
+ if(!/[.!?\u2026\u00bb\u201d"']\s*$/u.test(s)){let last=s.trimEnd().slice(-1);add('Ajoute un point, un point d\u2019interrogation ou d\u2019exclamation.',last,last+'.')}
+ let dup=s.match(/(^|\s)([\p{L}]+)\s+\2(?=\s|[.,!?]|$)/iu);if(dup)add('Ce mot appara\u00eet deux fois de suite.',dup[0],dup[1]+dup[2]);
+ for(let [a,b] of [['je suis suis','je suis'],['ils est','ils sont'],['elles est','elles sont'],['nous est','nous sommes'],['tu est','tu es'],['vous etes','vous \u00eates'],['il ete','il \u00e9tait'],['elle ete','elle \u00e9tait']]){
+ let m=s.match(new RegExp('(^|\\s)('+a+')(?=\\s|[.,!?]|$)','iu'));if(m)add('V\u00e9rifie la conjugaison de \u00ab '+m[2]+' \u00bb.',m[2],m[2][0]===m[2][0].toUpperCase()?b[0].toUpperCase()+b.slice(1):b)
+ }
+ let punct=s.match(/\s+([,.])/u);if(punct)add('En fran\u00e7ais, ne mets pas d\u2019espace avant une virgule ou un point.',punct[0],punct[1]);
+ return out
+};
+const oldCount=countOnly;
+countOnly=function(){$('count').textContent=($('story').value.trim().match(/\S+/g)||[]).length+(lang==='fr'?' mots':' words')};
+const oldSchedule=schedule;
+schedule=function(){oldSchedule();countOnly()};
+
+translateUI();
+
+</script></body></html>
