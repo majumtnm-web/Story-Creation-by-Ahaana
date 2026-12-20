@@ -319,4 +319,36 @@ const originalShowDraft=renderDrafts;
 renderDrafts=function(){originalShowDraft();for(let b of $('drafts').querySelectorAll('button')){let open=b.onclick;b.onclick=()=>{if(onlineRun)onlineRun.abort();open();sceneNotes=JSON.parse(b.dataset.notes||'{}');lineIndex=0;resetPictures();showLine()}}};
 renderDrafts();showLine();
 
+
+const contextBank={"big":[["enormous","very big"],["huge","very large"]],"small":[["tiny","very small"],["little","small and often affectionate"]],"good":[["wonderful","very good"],["excellent","of very high quality"]],"bad":[["terrible","very bad"],["poor","of low quality"]],"happy":[["delighted","very happy"],["cheerful","full of happiness"]],"sad":[["gloomy","sad and low in mood"],["downhearted","feeling sad"]],"said":[["whispered","spoke very softly"],["announced","spoke for others to hear"],["replied","answered someone"]],"walk":[["stroll","walk in a relaxed way"],["march","walk with steady steps"]],"walked":[["strolled","walked calmly"],["marched","walked with steady steps"],["crept","moved quietly and slowly"]],"ran":[["raced","ran very fast"],["dashed","ran suddenly and quickly"]],"run":[["sprint","run very fast"],["dash","run suddenly"]],"looked":[["glanced","looked briefly"],["gazed","looked steadily"]],"saw":[["spotted","noticed something"],["sighted","saw something in the distance"]],"beautiful":[["lovely","very pleasing to see"],["radiant","shining beautifully"]],"scary":[["frightening","causing fear"],["eerie","strangely unsettling"]],"dark":[["dim","with little light"],["shadowy","full of shadows"]],"bright":[["radiant","shining brightly"],["glowing","giving off light"]],"fast":[["swift","moving quickly"],["speedy","moving fast"]],"slow":[["leisurely","unhurried"],["sluggish","moving slowly and heavily"]],"nice":[["kind","helpful and caring"],["pleasant","enjoyable"]],"funny":[["amusing","making you smile"],["hilarious","very funny"]],"old":[["ancient","very old"],["weathered","aged by wind or time"]],"strong":[["powerful","having great strength"],["sturdy","solid and strong"]],"very":[["extremely","to a great degree"],["remarkably","in a surprising way"]],"went":[["traveled","went on a journey"],["headed","went toward a place"]],"asked":[["inquired","asked for information"],["wondered","asked oneself or felt curious"]],"grand":[["immense","tr\u00e8s grand"],["gigantesque","d\u2019une taille \u00e9norme"]],"grande":[["immense","tr\u00e8s grande"],["gigantesque","d\u2019une taille \u00e9norme"]],"petit":[["minuscule","tr\u00e8s petit"],["l\u00e9ger","peu lourd"]],"petite":[["minuscule","tr\u00e8s petite"],["l\u00e9g\u00e8re","peu lourde"]],"heureux":[["ravi","tr\u00e8s heureux"],["joyeux","plein de joie"]],"heureuse":[["ravie","tr\u00e8s heureuse"],["joyeuse","pleine de joie"]],"triste":[["m\u00e9lancolique","d\u2019une tristesse douce"],["chagrin\u00e9","qui ressent du chagrin"]],"dit":[["murmura","parla doucement"],["r\u00e9pondit","donna une r\u00e9ponse"],["annon\u00e7a","fit conna\u00eetre une nouvelle"]],"disait":[["murmurait","parlait doucement"],["r\u00e9pondait","donnait une r\u00e9ponse"]],"marchait":[["avan\u00e7ait","progressait"],["fl\u00e2nait","marchait sans se presser"]],"courait":[["s\u2019\u00e9lan\u00e7ait","partait soudainement"],["filait","allait tr\u00e8s vite"]],"courut":[["se pr\u00e9cipita","partit rapidement"],["fila","alla tr\u00e8s vite"]],"regardait":[["observait","regardait attentivement"],["contemplait","regardait longuement"]],"beau":[["magnifique","tr\u00e8s beau"],["splendide","d\u2019une grande beaut\u00e9"]],"belle":[["magnifique","tr\u00e8s belle"],["splendide","d\u2019une grande beaut\u00e9"]],"sombre":[["obscur","avec peu de lumi\u00e8re"],["t\u00e9n\u00e9breux","tr\u00e8s sombre"]],"peur":[["frayeur","peur soudaine"],["inqui\u00e9tude","sentiment d\u2019alarme"]],"vite":[["rapidement","avec rapidit\u00e9"],["promptement","sans attendre"]],"bon":[["d\u00e9licieux","tr\u00e8s agr\u00e9able au go\u00fbt"],["excellent","de grande qualit\u00e9"]],"dr\u00f4le":[["amusant","qui fait sourire"],["comique","qui fait rire"]],"fort":[["puissant","avec beaucoup de force"],["vigoureux","plein de force"]],"soudain":[["brusquement","tout \u00e0 coup"],["subitement","sans pr\u00e9venir"]]};
+const vocabBox=document.createElement('div');
+vocabBox.id='contextVocabulary';vocabBox.className='tip';vocabBox.setAttribute('aria-live','polite');
+$('lineAdvice').after(vocabBox);
+function contextualVocabulary(){
+ let t=$('lineEdit').value;vocabBox.replaceChildren();
+ let heading=document.createElement('b');heading.textContent='Vocabulary for this line / Vocabulaire';vocabBox.append(heading);
+ let found=0;
+ for(let m of t.matchAll(/\p{L}+/gu)){
+  let key=m[0].toLocaleLowerCase(),choices=contextBank[key];if(!choices)continue;
+  let group=document.createElement('div');group.style.marginTop='10px';
+  let label=document.createElement('div');label.textContent='\u201c'+m[0]+'\u201d';group.append(label);
+  choices.forEach(([replacement,meaning])=>{
+   let b=document.createElement('button');b.type='button';b.style.cssText='font-size:14px;margin:4px 5px 4px 0;padding:6px 9px';
+   b.textContent=replacement+' \u00b7 '+meaning;
+   b.onclick=()=>{
+    let edit=$('lineEdit');if(edit.value!==t){contextualVocabulary();return}
+    let word=/^[A-Z\u00c0-\u0178]/.test(m[0])?replacement[0].toLocaleUpperCase()+replacement.slice(1):replacement;
+    edit.setRangeText(word,m.index,m.index+m[0].length,'end');
+    edit.dispatchEvent(new Event('input',{bubbles:true}));edit.focus();
+   };group.append(b)
+  });vocabBox.append(group);found++
+ }
+ if(!found){let p=document.createElement('p');p.className='muted';p.textContent=t.trim()?'Try describing a sound, color, feeling or movement. / D\u00e9cris un son, une couleur, une \u00e9motion ou un mouvement.':'Enter a story line to see suggestions.';vocabBox.append(p)}
+}
+const showLineWithoutVocabulary=showLine;
+showLine=function(){showLineWithoutVocabulary();contextualVocabulary()};
+$('lineEdit').addEventListener('input',contextualVocabulary);
+$('lineEdit').addEventListener('blur',contextualVocabulary);
+contextualVocabulary();
+
 </script></body></html>
