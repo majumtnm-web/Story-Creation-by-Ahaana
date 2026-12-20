@@ -38,9 +38,9 @@ function word(){let w=words[wi];$('word').textContent=w[0];$('meaning').textCont
 $('nextWord').onclick=()=>{wi=(wi+1)%words.length;word()};
 $('use').onclick=()=>{let s=$('story'),a=s.selectionStart,b=s.selectionEnd;s.setRangeText(words[wi][0],a,b,'end');s.focus();schedule()};
 function persist(){try{localStorage.setItem('ahaana-books-v1',JSON.stringify(drafts));$('saved').textContent='Saved on this device'}catch(e){$('saved').textContent='Storage unavailable — download a PDF to keep your work.'}}
-function save(){if(!$('story').value.trim()&&!$('title').value.trim())return;if(!active)active=Date.now().toString();let d={id:active,title:$('title').value,author:$('author').value,story:$('story').value,kind:$('kind').value,hero:$('hero').value,custom:$('customName').value,language:lang};drafts=[d,...drafts.filter(x=>x.id!==active)];persist();renderDrafts()}
+function save(){if(!$('story').value.trim()&&!$('title').value.trim())return;if(!active)active=Date.now().toString();let d={id:active,title:$('title').value,author:$('author').value,story:$('story').value,kind:$('kind').value,hero:$('hero').value,custom:$('customName').value,language:lang,sceneNotes:sceneNotes};drafts=[d,...drafts.filter(x=>x.id!==active)];persist();renderDrafts()}
 function schedule(){clearTimeout(timer);$('count').textContent=($('story').value.trim().match(/\S+/g)||[]).length+' words';$('saved').textContent='Editing…';timer=setTimeout(save,350)}
-function renderDrafts(){let box=$('drafts');box.replaceChildren();if(!drafts.length){box.textContent='Your first draft will appear here.';return}drafts.forEach(d=>{let r=document.createElement('div');r.className='draft';let n=document.createElement('span');n.textContent=d.title||'Untitled story';let b=document.createElement('button');b.textContent='Open';b.onclick=()=>{clearTimeout(timer);save();active=d.id;setLang(d.language||'en');$('kind').value=d.kind;populate();$('hero').value=d.hero;bio();$('customName').value=d.custom||'';$('title').value=d.title;$('author').value=d.author;$('story').value=d.story;countOnly();$('feedback').replaceChildren();$('status').textContent='Opened saved story.'};r.append(n,b);box.append(r)})}
+function renderDrafts(){let box=$('drafts');box.replaceChildren();if(!drafts.length){box.textContent='Your first draft will appear here.';return}drafts.forEach(d=>{let r=document.createElement('div');r.className='draft';let n=document.createElement('span');n.textContent=d.title||'Untitled story';let b=document.createElement('button');b.textContent='Open';b.dataset.notes=JSON.stringify(d.sceneNotes||{});b.onclick=()=>{clearTimeout(timer);save();active=d.id;setLang(d.language||'en');$('kind').value=d.kind;populate();$('hero').value=d.hero;bio();$('customName').value=d.custom||'';$('title').value=d.title;$('author').value=d.author;$('story').value=d.story;countOnly();$('feedback').replaceChildren();$('status').textContent='Opened saved story.'};r.append(n,b);box.append(r)})}
 function countOnly(){$('count').textContent=($('story').value.trim().match(/\S+/g)||[]).length+' words'}
 ['title','author','story','customName'].forEach(id=>$(id).addEventListener('input',schedule));
 $('new').onclick=()=>{clearTimeout(timer);save();active=null;$('title').value='';$('story').value='';$('customName').value='';$('author').value='Ahaana';$('feedback').replaceChildren();$('status').textContent='Ready for a new story.';countOnly();$('title').focus()};
@@ -173,5 +173,150 @@ $('promptBtn').onclick=()=>{
 const singleCount=countOnly;
 countOnly=function(){if(lang!=='bi'){singleCount();return}$('count').textContent=($('story').value.trim().match(/\S+/g)||[]).length+' words / mots'};
 translateUI();
+
+
+const linePanel=document.createElement('section');
+linePanel.className='card';
+linePanel.id='lineStudio';
+linePanel.innerHTML='<h2>Line-by-line assistant</h2><p class="muted">Review each sentence and describe its picture. English and French are supported.</p><div class="row"><button id="prevLine">Previous</button><span id="lineIndex" class="muted"></span><button id="nextLine">Next</button></div><label for="lineEdit">Story line</label><textarea id="lineEdit" style="min-height:85px"></textarea><div id="lineAdvice" aria-live="polite"></div><label for="sceneEdit">Picture description</label><textarea id="sceneEdit" style="min-height:85px" placeholder="Describe the scene, characters, colors and setting"></textarea><p class="muted">Leave the description empty to use the story line.</p><hr><h2>Illustrated book preview</h2><p class="muted">Online pictures use Pollinations. The picture descriptions are sent to that service and may be logged. Avoid names, addresses and other private details. Free generation is rate limited to one image every 45 seconds per IP.</p><label style="font-weight:500"><input id="onlineConsent" type="checkbox" style="width:auto"> I agree to send these picture descriptions to Pollinations.</label><div class="row"><button id="previewLines">Prepare pages</button><button class="primary" id="generateLine">Generate this picture</button><button id="generateAll">Generate all pictures</button><button id="stopPictures" hidden>Stop</button></div><p id="pictureStatus" class="status" role="status"></p><div id="pageGallery"></div><div class="row"><button id="illustratedPDF" class="primary">Download illustrated PDF</button><button id="textPDF">Download text-only PDF</button></div>';
+$('pdf').closest('.card').before(linePanel);
+let sceneNotes={},lineIndex=0, pictures=new Map(), onlineRun=null, lastRequest=0, pageSignature='';
+function storyLines(){
+ let s=$('story').value, result=[];
+ for(let m of s.matchAll(/[^.!?\n]+[.!?]*|[.!?]+/g)){
+  let raw=m[0],t=raw.trim();if(!t)continue;
+  let start=m.index+raw.indexOf(t);result.push({text:t,start,end:start+t.length});
+ }
+ return result
+}
+function resetPictures(){
+ for(let p of pictures.values())URL.revokeObjectURL(p.url);
+ pictures.clear();$('pageGallery').replaceChildren();pageSignature='';
+}
+function currentLines(){let l=storyLines();lineIndex=Math.max(0,Math.min(lineIndex,l.length-1));return l}
+function lineHint(){
+ let t=$('lineEdit').value.trim(), box=$('lineAdvice');box.replaceChildren();
+ if(!t){box.textContent='Write a story above to begin. / \u00c9cris une histoire pour commencer.';return}
+ let hints=[];
+ if(!/[.!?\u2026\u00bb\u201d"']$/.test(t))hints.push('Try ending the line with punctuation. / Ajoute une ponctuation finale.');
+ if(/^[a-z\u00e0-\u00ff]/.test(t))hints.push('Start with a capital letter. / Commence par une majuscule.');
+ let dup=t.match(/(^|\s)([\p{L}]+)\s+\2(?=\s|[,.!?]|$)/iu);
+ if(dup)hints.push('Check the repeated word: '+dup[2]+'.');
+ if(/\b(he are|she are|they is|I is|we was|ils est|elles est|tu est|nous est)\b/i.test(t))hints.push('Check the verb agreement in this line.');
+ if(!hints.length)hints.push('Read this line aloud. Can you add a detail about what the character sees or feels? / Ajoute un d\u00e9tail sur ce que le personnage voit ou ressent.');
+ hints.forEach(h=>{let p=document.createElement('p');p.className='check';p.textContent=h;box.append(p)});
+}
+function showLine(){
+ let l=currentLines(),v=l[lineIndex];
+ $('lineIndex').textContent=l.length?'Line '+(lineIndex+1)+' / '+l.length:'No lines yet';
+ $('lineEdit').value=v?v.text:'';
+ $('sceneEdit').value=sceneNotes[lineIndex]||'';
+ $('prevLine').disabled=lineIndex===0||!l.length;$('nextLine').disabled=lineIndex>=l.length-1;
+ lineHint();
+}
+$('prevLine').onclick=()=>{lineIndex--;showLine()};
+$('nextLine').onclick=()=>{lineIndex++;showLine()};
+$('lineEdit').addEventListener('input',()=>{
+ let l=currentLines(),v=l[lineIndex];if(!v)return;
+ let s=$('story');s.value=s.value.slice(0,v.start)+$('lineEdit').value+s.value.slice(v.end);
+ resetPictures();schedule();lineHint();
+});
+$('lineEdit').addEventListener('blur',showLine);
+$('sceneEdit').addEventListener('input',()=>{
+ sceneNotes[lineIndex]=$('sceneEdit').value;resetPictures();schedule();
+});
+$('story').addEventListener('input',()=>{if(onlineRun)onlineRun.abort();sceneNotes={};lineIndex=0;resetPictures();showLine()});
+function picturePrompt(l,i){return (sceneNotes[i]||'').trim()||l[i].text}
+function signature(l){return JSON.stringify(l.map((v,i)=>[v.text,picturePrompt(l,i)]))}
+function prepare(){
+ let l=currentLines();if(!l.length){$('pictureStatus').textContent='Write your story first.';return []}
+ let sig=signature(l);if(pageSignature&&pageSignature!==sig)resetPictures();pageSignature=sig;
+ let gallery=$('pageGallery');gallery.replaceChildren();
+ l.forEach((v,i)=>{
+  let card=document.createElement('article');card.className='tip';
+  let title=document.createElement('b');title.textContent='Page '+(i+1);card.append(title);
+  let pic=pictures.get(i);
+  if(pic){let img=document.createElement('img');img.src=pic.url;img.alt='Illustration for '+v.text;img.style.cssText='display:block;width:100%;max-width:420px;border-radius:10px;margin:10px 0';card.append(img)}
+  else{let p=document.createElement('p');p.className='muted';p.textContent='Picture not generated yet.';card.append(p)}
+  let text=document.createElement('p');text.textContent=v.text;card.append(text);
+  let edit=document.createElement('button');edit.textContent='Edit scene';edit.onclick=()=>{lineIndex=i;showLine();$('lineEdit').focus()};card.append(edit);gallery.append(card)
+ });
+ return l
+}
+$('previewLines').onclick=()=>{let l=prepare();if(l.length)$('pictureStatus').textContent=l.length+' pages prepared.'};
+function sleepPicture(ms,signal){return new Promise((resolve,reject)=>{
+ if(signal.aborted){reject(new Error('Stopped'));return}
+ let timer=setTimeout(done,ms);
+ function done(){signal.removeEventListener('abort',stop);resolve()}
+ function stop(){clearTimeout(timer);reject(new Error('Stopped'))}
+ signal.addEventListener('abort',stop,{once:true});
+})}
+async function generatePictures(all){
+ if(onlineRun)return;
+ let l=prepare();if(!l.length)return;
+ if(!$('onlineConsent').checked){$('pictureStatus').textContent='Please review and check the online sharing notice first.';return}
+ let controller=new AbortController();onlineRun=controller;$('stopPictures').hidden=false;
+ $('generateAll').disabled=true;$('generateLine').disabled=true;
+ let indices=all?l.map((_,i)=>i).filter(i=>!pictures.has(i)):[lineIndex];
+ let sig=signature(l);
+ try{
+  for(let i of indices){
+   let wait=Math.max(0,46000-(Date.now()-lastRequest));
+   if(wait){$('pictureStatus').textContent='Waiting for the free service rate limit ('+Math.ceil(wait/1000)+'s).';await sleepPicture(wait,controller.signal)}
+   if(signature(storyLines())!==sig)throw new Error('Story changed. Prepare pages again.');
+   if(!$('onlineConsent').checked)throw new Error('Online sharing stopped.');
+   $('pictureStatus').textContent='Generating picture '+(i+1)+'\u2026';
+   let prompt='Children\u2019s illustrated storybook picture, gentle colorful watercolor, clear shapes, no lettering. Scene: '+picturePrompt(l,i);
+   lastRequest=Date.now();
+   let response=await fetch('https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=768&height=768',{signal:controller.signal,referrerPolicy:'no-referrer'});
+   if(!response.ok)throw new Error('Image service returned '+response.status+'. Try again later.');
+   let blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Image service did not return a picture.');
+   let bitmap=await createImageBitmap(blob);bitmap.close();
+   if(signature(storyLines())!==sig)throw new Error('Story changed. Prepare pages again.');
+   if(pictures.has(i))URL.revokeObjectURL(pictures.get(i).url);
+   pictures.set(i,{blob,url:URL.createObjectURL(blob)});prepare();
+  }
+  $('pictureStatus').textContent=pictures.size+' of '+l.length+' pictures ready. Download your PDF to keep them.';
+ }catch(e){$('pictureStatus').textContent=controller.signal.aborted?'Generation stopped.':('Could not finish: '+e.message+' Check your connection or try again later.')}
+ finally{onlineRun=null;$('stopPictures').hidden=true;$('generateAll').disabled=false;$('generateLine').disabled=false}
+}
+$('generateLine').onclick=()=>generatePictures(false);
+$('generateAll').onclick=()=>generatePictures(true);
+$('stopPictures').onclick=()=>{if(onlineRun)onlineRun.abort()};
+const textOnlyPDF=$('pdf').onclick;
+$('textPDF').onclick=()=>textOnlyPDF();
+async function illustratedBook(){
+ let l=storyLines();if(!l.length){$('pictureStatus').textContent='Write your story first.';return}
+ if(pageSignature!==signature(l)||l.some((_,i)=>!pictures.has(i))){
+  prepare();$('pictureStatus').textContent='Generate every picture first, or choose Download text-only PDF.';linePanel.scrollIntoView({behavior:'smooth'});return
+ }
+ try{
+  $('pictureStatus').textContent='Preparing PDF\u2026';
+  let pages=[],ctx=document.createElement('canvas').getContext('2d');ctx.font='36px Georgia';
+  for(let i=0;i<l.length;i++){
+   let lines=wrap(ctx,l[i].text,1000),bmp=await createImageBitmap(pictures.get(i).blob);
+   let c=document.createElement('canvas');c.width=1200;c.height=1600;let x=c.getContext('2d');
+   x.fillStyle='#fff9eb';x.fillRect(0,0,1200,1600);x.fillStyle='#215d55';x.fillRect(0,0,1200,22);
+   x.fillStyle='#dbe8f5';x.fillRect(100,100,1000,850);
+   let scale=Math.min(1000/bmp.width,850/bmp.height),w=bmp.width*scale,h=bmp.height*scale;
+   x.drawImage(bmp,100+(1000-w)/2,100+(850-h)/2,w,h);bmp.close();
+   x.fillStyle='#263447';x.font='36px Georgia';x.textAlign='left';let y=1030;
+   lines.slice(0,9).forEach(s=>{x.fillText(s,100,y);y+=53});
+   pages.push(c);
+   if(lines.length>9){for(let j=9;j<lines.length;j+=24)pages.push(drawPage(false,lines.slice(j,j+24),0,0))}
+  }
+  let total=pages.length+1;pages.forEach((c,i)=>{let x=c.getContext('2d');x.fillStyle='#fff9eb';x.fillRect(460,1490,280,70);x.textAlign='center';x.fillStyle='#526577';x.font='24px system-ui';x.fillText((i+2)+' / '+total,600,1530)});
+  let blob=makePDF([drawPage(true,[],1,total),...pages]),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=($('title').value.trim().replace(/[^a-z0-9_-]+/gi,'-')||'my-story')+'-illustrated.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  $('pictureStatus').textContent='Illustrated PDF downloaded. Pictures stay in this session until you close or change the story.';
+ }catch(e){$('pictureStatus').textContent='PDF could not be created. Please try again.'}
+}
+$('illustratedPDF').onclick=illustratedBook;
+$('pdf').onclick=()=>{prepare();linePanel.scrollIntoView({behavior:'smooth'});$('pictureStatus').textContent='Choose Generate all pictures, then Download illustrated PDF. Text-only export is also available.'};
+const oldNewStory=$('new').onclick;
+$('new').onclick=()=>{if(onlineRun)onlineRun.abort();oldNewStory();sceneNotes={};lineIndex=0;resetPictures();showLine()};
+const originalShowDraft=renderDrafts;
+renderDrafts=function(){originalShowDraft();for(let b of $('drafts').querySelectorAll('button')){let open=b.onclick;b.onclick=()=>{if(onlineRun)onlineRun.abort();open();sceneNotes=JSON.parse(b.dataset.notes||'{}');lineIndex=0;resetPictures();showLine()}}};
+renderDrafts();showLine();
 
 </script></body></html>
