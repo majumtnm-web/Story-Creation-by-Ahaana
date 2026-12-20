@@ -94,21 +94,21 @@ frWords[0][2]='Le soleil rayonnant \u00e9clairait le chemin.';
 let lang='en';
 const languageBox=document.createElement('div');
 languageBox.style.cssText='max-width:1080px;margin:18px auto 0;padding:0 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap';
-languageBox.innerHTML='<label for="language" style="margin:0">Language / Langue</label><select id="language" style="width:auto"><option value="en">English</option><option value="fr">Fran\u00e7ais</option></select>';
+languageBox.innerHTML='<label for="language" style="margin:0">Language / Langue</label><select id="language" style="width:auto"><option value="en">English</option><option value="bi">English + Fran\u00e7ais</option><option value="fr">Fran\u00e7ais</option></select>';
 document.querySelector('header').after(languageBox);
 const nodes=[];
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 while(walker.nextNode()){let n=walker.currentNode;if(n.parentElement.closest('script,style,svg,#language'))continue;let raw=n.nodeValue, key=raw.trim();let clean=key.replace(/^[^\p{L}\p{N}]+/u,'');if(lex[key]||lex[clean])nodes.push({n,raw,key,clean})}
 function translateUI(){
  document.documentElement.lang=lang;
- for(let {n,raw,key,clean} of nodes){if(lang==='en')n.nodeValue=raw;else{let tr=lex[key]||lex[clean];n.nodeValue=raw.replace(key,(key!==clean?key.slice(0,key.length-clean.length):'')+tr)}}
+ for(let {n,raw,key,clean} of nodes){if(lang!=='fr')n.nodeValue=raw;else{let tr=lex[key]||lex[clean];n.nodeValue=raw.replace(key,(key!==clean?key.slice(0,key.length-clean.length):'')+tr)}}
  $('story').placeholder=lang==='fr'?'Il \u00e9tait une fois\u2026':'Once upon a time...';
  $('title').placeholder=lang==='fr'?'La grande aventure':'The great adventure';
  $('customName').placeholder=lang==='fr'?'Ex. Tara, exploratrice de la Lune':'e.g. Tara the Moon Explorer';
  $('feedback').replaceChildren();$('idea').textContent='';$('status').textContent='';
  word();countOnly();
 }
-function setLang(v){lang=v==='fr'?'fr':'en';$('language').value=lang;translateUI()}
+function setLang(v){lang=v==='bi'?'bi':v==='fr'?'fr':'en';$('language').value=lang;translateUI()}
 $('language').onchange=()=>{setLang($('language').value);schedule()};
 const originalWord=word;
 word=function(){let w=(lang==='fr'?frWords:words)[wi];$('word').textContent=w[0];$('meaning').textContent=w[1];$('example').textContent=(lang==='fr'?'Exemple : ':'Example: ')+w[2]};
@@ -135,6 +135,43 @@ countOnly=function(){$('count').textContent=($('story').value.trim().match(/\S+/
 const oldSchedule=schedule;
 schedule=function(){oldSchedule();countOnly()};
 
+translateUI();
+
+const bilingualWordPicker=document.createElement('select');
+bilingualWordPicker.id='wordLanguage';
+bilingualWordPicker.setAttribute('aria-label','Vocabulary language');
+bilingualWordPicker.style.marginTop='8px';
+bilingualWordPicker.innerHTML='<option value="en">English word</option><option value="fr">Mot fran\u00e7ais</option>';
+$('word').parentElement.after(bilingualWordPicker);
+bilingualWordPicker.hidden=true;
+const singleWord=word;
+word=function(){
+ if(lang!=='bi'){bilingualWordPicker.hidden=true;singleWord();return}
+ bilingualWordPicker.hidden=false;
+ let fr=bilingualWordPicker.value==='fr',w=(fr?frWords:words)[wi];
+ $('word').textContent=w[0];$('meaning').textContent=w[1];$('example').textContent=(fr?'Exemple : ':'Example: ')+w[2];
+};
+bilingualWordPicker.onchange=()=>word();
+$('use').onclick=()=>{
+ let s=$('story'),a=s.selectionStart,b=s.selectionEnd;
+ let fr=lang==='fr'||(lang==='bi'&&bilingualWordPicker.value==='fr');
+ let w=(fr?frWords:words)[wi][0],pad=a>0&&!/\s/.test(s.value[a-1])?' ':'';
+ s.setRangeText(pad+w,a,b,'end');s.focus();schedule()
+};
+const singleSuggestions=suggestions;
+suggestions=function(){
+ if(lang!=='bi')return singleSuggestions();
+ let en=oldSuggestions(),fr;
+ try{lang='fr';fr=singleSuggestions()}finally{lang='bi'}
+ let seen=new Set();return [...en,...fr].filter(v=>{let k=JSON.stringify([v.from,v.to]);if(v.from&&seen.has(k))return false;seen.add(k);return true});
+};
+const singlePrompt=$('promptBtn').onclick;
+$('promptBtn').onclick=()=>{
+ if(lang!=='bi'){singlePrompt();return}
+ $('idea').textContent='Imagine '+hero()+' discovering a mysterious doorway. Imagine '+hero()+' devant une porte myst\u00e9rieuse. Where does it lead? O\u00f9 m\u00e8ne-t-elle ? Continue in either language or both.'
+};
+const singleCount=countOnly;
+countOnly=function(){if(lang!=='bi'){singleCount();return}$('count').textContent=($('story').value.trim().match(/\S+/g)||[]).length+' words / mots'};
 translateUI();
 
 </script></body></html>
